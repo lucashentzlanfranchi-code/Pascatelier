@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pascatelier – Réparation Auto, Moto & Plus</title>
+  <style>
+    /* ── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --red: #D62828;
+      --red-dark: #a81f1f;
+      --black: #111111;
+      --white: #FFFFFF;
+      --gray: #F4F4F4;
+      --gray2: #e0e0e0;
+      --text: #222222;
+      --font: 'Segoe UI', Arial, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); color: var(--text); background: var(--white); }
+
+    /* ── NAV ──────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 64px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .nav-logo span { color: var(--white); font-size: 1.25rem; font-weight: 700; letter-spacing: 1px; }
+    .nav-logo span em { color: var(--red); font-style: normal; }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav ul a { color: var(--white); text-decoration: none; font-size: .95rem; letter-spacing: .5px; transition: color .2s; }
+    nav ul a:hover { color: var(--red); }
+    .nav-rdv {
+      background: var(--red); color: var(--white) !important;
+      padding: 8px 18px; border-radius: 4px; font-weight: 600;
+      transition: background .2s !important;
+    }
+    .nav-rdv:hover { background: var(--red-dark) !important; color: var(--white) !important; }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { display: block; width: 25px; height: 2px; background: var(--white); border-radius: 2px; }
+
+    /* ── HERO ─────────────────────────────────────────────────── */
+    #accueil {
+      min-height: 100vh;
+      background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 2rem 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(214,40,40,0.15) 0%, transparent 60%);
+    }
+    .hero-content {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; gap: 1.5rem; max-width: 700px;
+    }
+    .hero-logo { width: 140px; height: 140px; }
+    .hero-content h1 {
+      color: var(--white); font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 900; letter-spacing: 2px; line-height: 1.1;
+    }
+    .hero-content h1 span { color: var(--red); }
+    .hero-content p { color: #ccc; font-size: 1.15rem; max-width: 520px; }
+    .hero-badges { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: .5rem; }
+    .badge {
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--white); border-radius: 30px;
+      padding: 6px 18px; font-size: .85rem; letter-spacing: .5px;
+    }
+    .btn-hero {
+      display: inline-block; background: var(--red); color: var(--white);
+      padding: 14px 36px; border-radius: 5px; font-size: 1.05rem; font-weight: 700;
+      text-decoration: none; margin-top: .5rem;
+      transition: background .2s, transform .15s;
+    }
+    .btn-hero:hover { background: var(--red-dark); transform: translateY(-2px); }
+    .scroll-arrow {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      animation: bounce 1.6s infinite;
+    }
+    .scroll-arrow span { width: 12px; height: 12px; border-right: 2px solid var(--red); border-bottom: 2px solid var(--red); transform: rotate(45deg); display: block; }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* ── SERVICES ─────────────────────────────────────────────── */
+    #services { background: var(--white); padding: 90px 2rem; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-header h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 800; color: var(--black); }
+    .section-header h2 span { color: var(--red); }
+    .section-header p { color: #666; margin-top: .6rem; font-size: 1rem; }
+    .section-sep {
+      width: 60px; height: 4px; background: var(--red);
+      margin: .8rem auto 0; border-radius: 2px;
+    }
+    .services-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem; max-width: 1100px; margin: 0 auto;
+    }
+    .card {
+      background: var(--gray); border-radius: 10px;
+      padding: 2rem 1.8rem; text-align: center;
+      border-top: 4px solid var(--red);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.10); }
+    .card-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+    .card h3 { font-size: 1.2rem; font-weight: 700; color: var(--black); margin-bottom: .6rem; }
+    .card p { color: #555; font-size: .95rem; line-height: 1.6; }
+
+    /* ── POURQUOI NOUS ────────────────────────────────────────── */
+    #atouts { background: var(--black); padding: 90px 2rem; }
+    #atouts .section-header h2 { color: var(--white); }
+    #atouts .section-header p { color: #aaa; }
+    .atouts-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem; max-width: 1000px; margin: 0 auto;
+    }
+    .atout {
+      background: #1a1a1a; border-radius: 10px;
+      padding: 1.8rem 1.5rem; text-align: center;
+    }
+    .atout-icon { font-size: 2.2rem; margin-bottom: .8rem; }
+    .atout h4 { color: var(--red); font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+    .atout p { color: #aaa; font-size: .88rem; line-height: 1.5; }
+
+    /* ── RENDEZ-VOUS ──────────────────────────────────────────── */
+    #rendez-vous { background: var(--gray); padding: 90px 2rem; }
+    .rdv-wrap {
+      max-width: 760px; margin: 0 auto;
+      background: var(--white); border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 2.5rem 2.5rem 3rem; text-align: center;
+    }
+    .rdv-wrap p { color: #555; margin-bottom: 2rem; font-size: 1rem; line-height: 1.7; }
+    .rdv-form { display: flex; flex-direction: column; gap: 1.1rem; text-align: left; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group label { font-size: .88rem; font-weight: 600; color: var(--black); }
+    .form-group input, .form-group select, .form-group textarea {
+      border: 1.5px solid var(--gray2); border-radius: 5px;
+      padding: 10px 12px; font-size: .95rem; font-family: var(--font);
+      background: var(--white); color: var(--text);
+      transition: border-color .2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--red);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .btn-rdv {
+      display: block; width: 100%; background: var(--red); color: var(--white);
+      border: none; border-radius: 5px; padding: 14px;
+      font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      margin-top: .5rem; transition: background .2s;
+    }
+    .btn-rdv:hover { background: var(--red-dark); }
+    #rdv-confirm {
+      display: none; margin-top: 1.5rem;
+      background: #e8f5e9; border: 1px solid #a5d6a7;
+      border-radius: 8px; padding: 1.2rem 1.5rem;
+      color: #2e7d32; font-size: .95rem; line-height: 1.6;
+    }
+
+    /* ── CONTACT ──────────────────────────────────────────────── */
+    #contact { background: var(--black); padding: 90px 2rem; }
+    #contact .section-header h2 { color: var(--white); }
+    #contact .section-header p { color: #aaa; }
+    .contact-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem; max-width: 900px; margin: 0 auto;
+    }
+    .contact-card {
+      background: #1a1a1a; border-radius: 10px;
+      padding: 1.8rem 1.5rem; text-align: center;
+      border-bottom: 3px solid var(--red);
+    }
+    .contact-card .c-icon { font-size: 2rem; margin-bottom: .8rem; }
+    .contact-card h4 { color: var(--white); font-size: 1rem; margin-bottom: .4rem; }
+    .contact-card a, .contact-card p { color: #bbb; font-size: .95rem; text-decoration: none; }
+    .contact-card a:hover { color: var(--red); }
+
+    /* ── FOOTER ───────────────────────────────────────────────── */
+    footer {
+      background: #0a0a0a; color: #666;
+      text-align: center; padding: 1.5rem;
+      font-size: .85rem; border-top: 1px solid #1e1e1e;
+    }
+    footer span { color: var(--red); }
+
+    /* ── RESPONSIVE ───────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      nav ul { display: none; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: var(--black); padding: 1.5rem 2rem; gap: 1.2rem; }
+      nav ul.open { display: flex; }
+      .hamburger { display: flex; }
+      .form-row { grid-template-columns: 1fr; }
+      .rdv-wrap { padding: 1.5rem 1.2rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a class="nav-logo" href="#accueil">
+    <!-- Logo inline SVG -->
+    <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="19" cy="19" r="19" fill="#D62828"/>
+      <!-- Clé à molette stylisée -->
+      <g transform="translate(19,19) rotate(-45) translate(-9,-9)">
+        <!-- Corps de la clé -->
+        <rect x="7" y="4" width="4" height="14" rx="1" fill="white"/>
+        <!-- Tête de la clé (U) -->
+        <rect x="5" y="3" width="8" height="4" rx="1.5" fill="white"/>
+        <rect x="5" y="3" width="2.5" height="7" rx="1" fill="white"/>
+        <rect x="10.5" y="3" width="2.5" height="7" rx="1" fill="white"/>
+        <!-- Extrémité -->
+        <rect x="6" y="17" width="6" height="3" rx="1" fill="white"/>
+      </g>
+      <!-- P stylisé -->
+      <text x="19" y="23" text-anchor="middle" font-family="Arial" font-weight="900" font-size="11" fill="white" letter-spacing="-1">PA</text>
+    </svg>
+    <span>Pasc<em>atelier</em></span>
+  </a>
+  <div class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </div>
+  <ul id="nav-links">
+    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#atouts">Pourquoi nous</a></li>
+    <li><a href="#rendez-vous" class="nav-rdv">Prendre RDV</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="accueil">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <!-- Logo hero SVG -->
+    <svg class="hero-logo" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="70" r="70" fill="#D62828"/>
+      <circle cx="70" cy="70" r="62" fill="#111111"/>
+      <!-- Grande clé à molette -->
+      <g transform="translate(70,70) rotate(-40)">
+        <!-- Corps -->
+        <rect x="-6" y="-32" width="12" height="44" rx="3" fill="white"/>
+        <!-- Tête -->
+        <rect x="-14" y="-44" width="28" height="14" rx="4" fill="white"/>
+        <rect x="-14" y="-44" width="8" height="22" rx="4" fill="white"/>
+        <rect x="6" y="-44" width="8" height="22" rx="4" fill="white"/>
+        <!-- Bout carré -->
+        <rect x="-8" y="11" width="16" height="10" rx="2.5" fill="#D62828"/>
+      </g>
+      <!-- Engrenage décoratif -->
+      <circle cx="70" cy="70" r="18" fill="none" stroke="#D62828" stroke-width="2" stroke-dasharray="6 4" opacity="0.5"/>
+      <!-- Texte PA -->
+      <text x="70" y="112" text-anchor="middle" font-family="Arial" font-weight="900" font-size="13" fill="white" letter-spacing="2">PASCATELIER</text>
+    </svg>
+    <h1>Votre <span>Mécanicien</span><br>le boss</h1>
+    <p>Réparation auto, moto et bien plus et oui, c'est Pascal, il y en a toujours plus 😉</p>
+    <div class="hero-badges">
+      <div class="badge">🚗 Automobile</div>
+      <div class="badge">🏍️ Moto</div>
+      <div class="badge">🔧 Entretien</div>
+    </div>
+    <a class="btn-hero" href="#rendez-vous">Prendre rendez-vous</a>
+  </div>
+  <div class="scroll-arrow"><span></span></div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-header">
+    <h2>Nos <span>Services</span></h2>
+    <div class="section-sep"></div>
+  </div>
+  <div class="services-grid">
+    <div class="card">
+      <div class="card-icon">🚗</div>
+      <h3>Réparation Automobile</h3>
+      <p>Diagnostic, moteur, freins, embrayage, distribution, vidange et révision complète de tous types de véhicules.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏍️</div>
+      <h3>Réparation Moto</h3>
+      <p>Entretien, révision, freinage, pneumatiques, carburateur et remise en état de motos toutes marques.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h3>Entretien Général</h3>
+      <p>Vidange, filtres, bougies, courroie de distribution, géométrie et contrôle technique préparatoire.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Électronique & Diagnostic</h3>
+      <p>Lecture de codes défauts, diagnostic électronique, capteurs, alternateur, démarreur et batterie.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎨</div>
+      <h3>Carrosserie & Autres</h3>
+      <p>Petites réparations carrosserie, soudure et toute intervention.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💬</div>
+      <h3>chuuuuttttt</h3>
+      <p>En vrai je sais pas s'il sait faire tout ça, mais ça fait bien et puis oui, il sait tout faire, ce Pascal !</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── ATOUTS ── -->
+<section id="atouts">
+  <div class="section-header">
+    <h2 style="color:var(--white)">Pourquoi choisir <span style="color:var(--red)">Pascatelier ?</span></h2>
+    <div class="section-sep"></div>
+  </div>
+  <div class="atouts-grid">
+    <div class="atout">
+      <div class="atout-icon">🏆</div>
+      <h4>Une expérience qui dépasse vos attentes vous allez voir, c'est wow !!!</h4>
+    </div>
+    <div class="atout">
+      <div class="atout-icon">⭐</div>
+      <h4>Car c'est Pascal, le meilleur que l'on connaisse</h4>
+    </div>
+    <div class="atout">
+      <div class="atout-icon">🚪</div>
+      <h4>Et si vous n'êtes pas contents, vous allez voir ailleurs</h4>
+    </div>
+  </div>
+</section>
+
+<!-- ── RENDEZ-VOUS ── -->
+<section id="rendez-vous">
+  <div class="section-header">
+    <h2>Prendre <span>Rendez-vous</span></h2>
+    <div class="section-sep"></div>
+  </div>
+  <div class="rdv-wrap">
+
+    <form class="rdv-form" id="rdv-form" onsubmit="envoyerNtfy(event)">
+      <div class="form-group">
+        <label for="prenom">Prénom & Nom *</label>
+        <input type="text" id="prenom" placeholder="Prénom et Nom" required />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="service">Type de service *</label>
+          <select id="service" required>
+            <option value="">— Choisir —</option>
+            <option>Réparation Automobile</option>
+            <option>Réparation Moto</option>
+            <option>Entretien Général</option>
+            <option>Diagnostic Électronique</option>
+            <option>Carrosserie / Autre</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="vehicule">Marque & modèle du véhicule</label>
+          <input type="text" id="vehicule" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="date">Date souhaitée *</label>
+          <input type="date" id="date" required />
+        </div>
+        <div class="form-group">
+          <label for="heure">Heure souhaitée *</label>
+          <input type="time" id="heure" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="notes">Description du problème (optionnel)</label>
+        <textarea id="notes" placeholder="Décrivez le problème ou la prestation souhaitée"></textarea>
+      </div>
+      <button type="submit" class="btn-rdv">Envoyer ma demande</button>
+    </form>
+
+    <div id="rdv-confirm">
+      ✅ <strong>Demande envoyée !</strong><br>
+      Pascal a reçu une notification sur son téléphone. Il vous recontactera rapidement pour confirmer le rendez-vous.
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="section-header">
+    <h2 style="color:var(--white)">Nous <span style="color:var(--red)">Contacter</span></h2>
+    <div class="section-sep"></div>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="c-icon">📍</div>
+      <h4>Adresse</h4>
+      <p>Pascatelier<br>20167 Appietto</p>
+    </div>
+    <div class="contact-card">
+      <div class="c-icon">📞</div>
+      <h4>Téléphone</h4>
+      <p>Tu l'as déjà 😉</p>
+    </div>
+    <div class="contact-card">
+      <div class="c-icon">📧</div>
+      <h4>Email</h4>
+      <a href="mailto:contact@pascalatelier.fr">contact@pascalatelier.fr</a>
+    </div>
+    <div class="contact-card">
+      <div class="c-icon">🕐</div>
+      <h4>Horaires</h4>
+      <p>7 jours sur 7 que jusqu'au soleil couchant : réparation sur place<br> toute heure : réparation téléphonique ou conseil</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  © 2026 <span>Pascatelier</span> &nbsp;|&nbsp; Réparation Auto, Moto & Plus
+</footer>
+
+<script>
+  // ── Menu hamburger ──
+  function toggleMenu() {
+    document.getElementById('nav-links').classList.toggle('open');
+  }
+
+  // ── Date minimale = aujourd'hui ──
+  document.getElementById('date').min = new Date().toISOString().split('T')[0];
+
+  // ── Envoyer demande de RDV via ntfy ──
+  async function envoyerNtfy(e) {
+    e.preventDefault();
+
+    const nom      = document.getElementById('prenom').value;
+    const service  = document.getElementById('service').value;
+    const vehicule = document.getElementById('vehicule').value;
+    const date     = document.getElementById('date').value;
+    const heure    = document.getElementById('heure').value;
+    const notes    = document.getElementById('notes').value;
+
+    const dateObj = new Date(date + 'T12:00:00');
+    const dateLisible = dateObj.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    let message = `👤 Client : ${nom}\n`;
+    message += `🛠️ Service : ${service}\n`;
+    if (vehicule) message += `🚗 Véhicule : ${vehicule}\n`;
+    message += `📅 Date : ${dateLisible}\n`;
+    message += `⏰ Heure : ${heure}`;
+    if (notes) message += `\n📝 Notes : ${notes}`;
+
+    const btn = document.querySelector('.btn-rdv');
+    btn.disabled = true;
+    btn.textContent = 'Envoi en cours…';
+
+    try {
+      await fetch('https://ntfy.sh/pascatelier-rdv-2024', {
+        method: 'POST',
+        mode: 'no-cors',
+        body: message,
+        headers: {
+          'Title': 'Nouveau RDV Pascatelier',
+          'Priority': 'high',
+          'Tags': 'wrench,calendar'
+        }
+      });
+      document.getElementById('rdv-confirm').style.display = 'block';
+      document.getElementById('rdv-form').reset();
+      document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    } catch(err) {
+      alert('Erreur lors de l\'envoi. Veuillez appeler directement le 06 47 94 61 56.');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Envoyer ma demande';
+    window.scrollTo({ top: document.getElementById('rendez-vous').offsetTop - 80, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
